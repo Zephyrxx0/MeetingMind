@@ -1,12 +1,18 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { env } from './config/env.js';
+import { processRouter } from './api/process.js';
 
 /**
  * MeetingMind HTTP Gateway
  * Lightweight Hono server for handling incoming requests
  */
 const app = new Hono();
+
+/**
+ * API Routes
+ */
+app.route('/api/v1/process', processRouter);
 
 /**
  * Health check endpoint
