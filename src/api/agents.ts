@@ -1,11 +1,10 @@
 import { Hono } from 'hono';
-import { z } from 'zod';
-import { agentsRef } from '../db/firestore.ts';
-import { Agent } from '../db/schema.ts';
+import { agentsRef } from '../db/firestore.js';
+import { Agent } from '../db/schema.js';
 
 export const agentsRouter = new Hono();
 
-// GET /api/agents/:agentId - Retrieve specific agent by ID
+// GET /api/v1/agents/:agentId - Retrieve specific agent by ID
 agentsRouter.get('/:agentId', async (c) => {
   try {
     const { agentId } = c.req.param();
@@ -24,30 +23,6 @@ agentsRouter.get('/:agentId', async (c) => {
     return c.json(agentData, 200);
   } catch (error) {
     console.error('Error retrieving agent:', error);
-    return c.json({ error: 'Internal server error' }, 500);
-  }
-});
-
-// GET /api/jobs/:jobId/agents - Retrieve all agents for a specific job
-agentsRouter.get('/:jobId/agents', async (c) => {
-  try {
-    const { jobId } = c.req.param();
-    
-    if (!jobId) {
-      return c.json({ error: 'Job ID is required' }, 400);
-    }
-    
-    const snapshot = await agentsRef.where('jobId', '==', jobId).get();
-    const agents: Agent[] = [];
-    
-    snapshot.forEach((doc) => {
-      const agentData = doc.data() as Agent;
-      agents.push(agentData);
-    });
-    
-    return c.json(agents, 200);
-  } catch (error) {
-    console.error('Error retrieving agents for job:', error);
     return c.json({ error: 'Internal server error' }, 500);
   }
 });

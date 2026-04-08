@@ -4,6 +4,7 @@ import { env } from './config/env.js';
 import { processRouter } from './api/process.js';
 import { jobsRouter } from './api/jobs.js';
 import { agentsRouter } from './api/agents.js';
+import { conflictsRouter } from './api/conflicts.js';
 import { approveRouter } from './api/approve.js';
 import { startVoltAgentSupervisor } from './supervisor/VoltAgent.js';
 import { startAgentWorker } from './agents/worker.js';
@@ -19,8 +20,9 @@ const app = new Hono();
  */
 app.route('/api/v1/process', processRouter);
 app.route('/api/v1/approve', approveRouter);
-app.route('/api/jobs', jobsRouter);
-app.route('/api/agents', agentsRouter);
+app.route('/api/v1/jobs', jobsRouter);
+app.route('/api/v1/agents', agentsRouter);
+app.route('/api/v1/jobs/:jobId/conflicts', conflictsRouter);
 
 /**
  * Health check endpoint

@@ -1,11 +1,34 @@
 import { Hono } from 'hono';
-import { z } from 'zod';
-import { jobsRef } from '../db/firestore.ts';
-import { Job } from '../db/schema.ts';
+import { jobsRef, agentsRef } from '../db/firestore.js';
+import { Job, Agent } from '../db/schema.js';
 
 export const jobsRouter = new Hono();
 
-// GET /api/jobs/:jobId - Retrieve specific job by ID
+// GET /api/v1/jobs/:jobId/agents - Retrieve all agents for a specific job
+jobsRouter.get('/:jobId/agents', async (c) => {
+  try {
+    const { jobId } = c.req.param();
+    
+    if (!jobId) {
+      return c.json({ error: 'Job ID is required' }, 400);
+    }
+    
+    const snapshot = await agentsRef.where('jobId', '==', jobId).get();
+    const agents: Agent[] = [];
+    
+    snapshot.forEach((doc) => {
+      const agentData = doc.data() as Agent;
+      agents.push(agentData);
+    });
+    
+    return c.json(agents, 200);
+  } catch (error) {
+    console.error('Error retrieving agents for job:', error);
+    return c.json({ error: 'Internal server error' }, 500);
+  }
+});
+
+// GET /api/jobs/:jobId - Retrieve specific job by ID (Dashboard View)
 jobsRouter.get('/:jobId', async (c) => {
   try {
     const { jobId } = c.req.param();
@@ -14,6 +37,7 @@ jobsRouter.get('/:jobId', async (c) => {
       return c.json({ error: 'Job ID is required' }, 400);
     }
     
+    // Fetch job
     const jobDoc = await jobsRef.doc(jobId).get();
     
     if (!jobDoc.exists) {
@@ -21,7 +45,51 @@ jobsRouter.get('/:jobId', async (c) => {
     }
     
     const jobData = jobDoc.data() as Job;
-    return c.json(jobData, 200);
+    
+    // Fetch agents for this job
+    const agentsSnapshot = await agentsRef.where('jobId', '==', jobId).get();
+    const agents: Agent[] = [];
+    const conflicts: any[] = [];
+    const missingInfo: any[] = [];
+    
+    agentsSnapshot.forEach((doc) => {
+      const agentData = doc.data() as Agent;
+      agents.push(agentData);
+      
+      // Extract conflicts and missing info
+      if (agentData.result?.conflicts) {
+        agentData.result.conflicts.forEach((conflict: any) => {
+          conflicts.push({
+            type: conflict.type || 'unknown',
+            description: conflict.description,
+            agentId: agentData.id,
+            resolved: conflict.resolved || false
+          });
+        });
+      }
+      
+      if (agentData.result?.missingInfo) {
+        agentData.result.missingInfo.forEach((info: any) => {
+          missingInfo.push({
+            field: info.field || 'unknown',
+            description: info.description,
+            agentId: agentData.id,
+            resolved: info.resolved || false
+          });
+        });
+      }
+    });
+    
+    // Construct the dashboard view
+    const dashboardView = {
+      job: jobData,
+      agents,
+      conflicts,
+      missingInfo,
+      approval: jobData.approval
+    };
+    
+    return c.json(dashboardView, 200);
   } catch (error) {
     console.error('Error retrieving job:', error);
     return c.json({ error: 'Internal server error' }, 500);
