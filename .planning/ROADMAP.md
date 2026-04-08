@@ -43,12 +43,20 @@ This roadmap outlines the phases of development required to build the MeetingMin
 - [x] 03-03-PLAN.md — VoltAgent Supervisor & Sync Loop
 
 ## Phase 4: Sub-Agent Implementation
-**Goal:** Build the specialized agents to process transcripts concurrently.
-* **Calendar Agent:** Extract meeting events and conflicts, integrating with GCal MCP tools.
-* **Task Agent:** Extract action items and assignees, integrating with GTasks MCP tools.
-* **Notes Agent:** Format structured meeting summaries, integrating with GDocs MCP tools.
-* **Comms Agent:** Draft follow-up emails, integrating with Gmail MCP tools.
-* Wire all agents to the VoltAgent supervisor for parallel execution using Gemini models (`@ai-sdk/google`).
+**Goal:** Build the specialized agents to process transcripts concurrently.  
+**Status:** 🔄 Planning Complete
+
+**Plans:** 3 plans
+- [ ] 04-01-PLAN.md — Agent Framework & Base Class
+- [ ] 04-02-PLAN.md — Calendar & Task Agents
+- [ ] 04-03-PLAN.md — Notes & Comms Agents + Full Wiring
+
+**Requirements:**
+* **SUB-01:** Calendar Agent (Extract meeting events and conflicts)
+* **SUB-02:** Task Agent (Extract action items and assignees)
+* **SUB-03:** Notes Agent (Format structured meeting summaries)
+* **SUB-04:** Comms Agent (Draft follow-up emails)
+* **SUB-05:** Parallel execution and wiring to supervisor
 
 ## Phase 5: Approval Workflow & UI Integration
 **Goal:** Ensure human-in-the-loop review before committing changes to Google Workspace.
