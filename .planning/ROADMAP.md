@@ -47,7 +47,7 @@ This roadmap outlines the phases of development required to build the MeetingMin
 **Status:** 🔄 Planning Complete
 
 **Plans:** 3 plans
-- [ ] 04-01-PLAN.md — Agent Framework & Base Class
+- [x] 04-01-PLAN.md — Agent Framework & Base Class
 - [ ] 04-02-PLAN.md — Calendar & Task Agents
 - [ ] 04-03-PLAN.md — Notes & Comms Agents + Full Wiring
 
