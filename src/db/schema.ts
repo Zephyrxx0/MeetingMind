@@ -6,6 +6,7 @@ export const JobSchema = z.object({
   status: z.enum(['pending', 'processing', 'completed', 'failed']),
   createdAt: z.date(),
   updatedAt: z.date(),
+  approval: z.unknown().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 

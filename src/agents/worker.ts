@@ -127,7 +127,7 @@ async function claimAgent(agentId: string): Promise<boolean> {
         return;
       }
 
-      const agentData = agentSnap.data();
+      const agentData = agentSnap.data() as Agent & { claimed?: boolean };
 
       // Only claim if still pending
       if (agentData?.status === 'pending' && !agentData?.claimed) {

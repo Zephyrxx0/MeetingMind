@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getMcpClient } from './client';
+import { getMcpClient } from './client.js';
 
 // Task 1: Zod Schemas
 export const createEventSchema = z.object({
