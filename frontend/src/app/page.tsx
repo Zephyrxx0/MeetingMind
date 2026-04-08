@@ -1,137 +1,61 @@
-"use client";
+import Link from "next/link";
 
-import { useState, useEffect } from "react";
-import { AgentCard } from "@/components/AgentCard";
-import { TracePanel } from "@/components/TracePanel";
-
-export default function Home() {
-  const [transcript, setTranscript] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [jobData, setJobData] = useState<any>(null);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!transcript.trim()) return;
-
-    setLoading(true);
-    setError("");
-    setJobId(null);
-    setJobData(null);
-
-    try {
-      const res = await fetch(`/api/process`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript }),
-      });
-
-      if (!res.ok) throw new Error(`Error: ${res.statusText}`);
-
-      const data = await res.json();
-      setJobId(data.jobId);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to process transcript");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!jobId) return;
-
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/jobs/${jobId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setJobData(data);
-          
-          if (data.job?.status === "completed" || data.job?.status === "failed") {
-            clearInterval(interval);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to poll job status", err);
-      }
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [jobId]);
-
+export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-white text-black font-sans selection:bg-black selection:text-white p-8 max-w-5xl mx-auto border-x-8 border-black shadow-[16px_0_0_rgba(0,0,0,1),-16px_0_0_rgba(0,0,0,1)] relative">
-      <div className="absolute top-0 left-0 w-full h-8 bg-black"></div>
+    <main className="min-h-screen bg-white text-black font-sans selection:bg-black selection:text-white flex flex-col justify-center items-center p-8 relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-4 bg-black"></div>
+      <div className="absolute bottom-0 left-0 w-full h-8 bg-black"></div>
+      <div className="absolute top-1/4 left-8 w-32 h-32 border-8 border-black rounded-full mix-blend-multiply opacity-20 hidden md:block animate-[pulse_4s_ease-in-out_infinite]"></div>
+      <div className="absolute bottom-1/4 right-8 w-64 h-32 bg-blue-300 border-8 border-black mix-blend-multiply opacity-20 hidden md:block transform rotate-12"></div>
+      <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-red-400 border-4 border-black mix-blend-multiply opacity-50 hidden md:block"></div>
       
-      <header className="mb-12 mt-12 border-b-8 border-black pb-8 flex flex-col items-center justify-center">
-        <h1 className="text-6xl font-black uppercase tracking-tighter text-center">
-          Meeting<span className="bg-black text-white px-2">Mind</span>
-        </h1>
-        <p className="font-mono mt-4 font-bold border-2 border-black p-2 inline-block bg-yellow-300 shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
-          // AI ORCHESTRATION TERMINAL //
-        </p>
-      </header>
-
-      <form onSubmit={handleSubmit} className="mb-12 p-6 border-4 border-black shadow-[8px_8px_0_rgba(0,0,0,1)] bg-gray-50 relative group flex flex-col">
-        <div className="absolute top-0 right-0 w-8 h-8 bg-black flex items-center justify-center text-white font-mono font-bold text-xl">#</div>
-        <label htmlFor="transcript" className="block text-2xl font-black uppercase mb-4 border-b-4 border-black w-fit pr-4 pb-1">
-          Input Transcript
-        </label>
-        <textarea
-          id="transcript"
-          rows={6}
-          className="w-full p-4 border-4 border-black bg-white text-black font-mono text-sm resize-y focus:outline-none focus:ring-4 focus:ring-blue-500 shadow-inner"
-          placeholder="PASTE MEETING TEXT HERE..."
-          value={transcript}
-          onChange={(e) => setTranscript(e.target.value)}
-          disabled={loading}
-        />
-        <button
-          type="submit"
-          disabled={loading || !transcript.trim()}
-          className="mt-6 w-full py-4 bg-blue-600 border-4 border-black text-white font-black text-xl uppercase hover:bg-black hover:text-white hover:translate-y-1 hover:shadow-[4px_4px_0_rgba(0,0,0,1)] transition-all shadow-[8px_8px_0_rgba(0,0,0,1)] disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-[8px_8px_0_rgba(0,0,0,1)]"
-        >
-          {loading ? "INITIALIZING AGENTS..." : "START PROCESSING SEQUENCE"}
-        </button>
-      </form>
-
-      {error && (
-        <div className="mb-12 p-4 bg-red-500 text-white border-4 border-black shadow-[8px_8px_0_rgba(0,0,0,1)] font-mono font-bold uppercase text-lg flex items-center">
-          <span className="text-3xl mr-4">!</span>
-          {error}
+      <div className="max-w-4xl mx-auto w-full flex flex-col items-center relative z-10">
+        
+        {/* Hero Section */}
+        <div className="mb-12 text-center border-4 border-black p-8 bg-yellow-300 shadow-[16px_16px_0px_rgba(0,0,0,1)] transform -rotate-1 hover:rotate-0 transition-transform duration-300">
+          <h1 className="text-7xl md:text-9xl font-black uppercase tracking-tighter mb-4 leading-none text-black">
+            Meeting<br className="md:hidden" /><span className="bg-black text-white px-4 py-2 inline-block -rotate-2">Mind</span>
+          </h1>
+          <p className="text-2xl md:text-3xl font-mono font-bold mt-6 border-t-4 border-black pt-4 inline-block">
+            THE MULTI-AGENT ORCHESTRATION STACK
+          </p>
         </div>
-      )}
 
-      {jobId && (
-        <div className="mb-8 p-4 bg-black text-white font-mono border-4 border-black inline-block">
-          <span className="text-gray-400 mr-2">JOB_ID:</span> {jobId}
-        </div>
-      )}
-
-      {jobData && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div className="flex flex-col">
-            <h2 className="text-3xl font-black uppercase border-b-8 border-black pb-2 mb-6 inline-block bg-green-300 px-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)] w-fit">
-              Agent Matrix
-            </h2>
-            <div className="flex flex-col gap-2">
-              {jobData.agents?.map((agent: any) => (
-                <AgentCard key={agent.id} agent={agent} />
-              ))}
-              {(!jobData.agents || jobData.agents.length === 0) && (
-                <div className="p-8 border-4 border-black border-dashed text-center font-mono font-bold text-gray-500 bg-gray-50 uppercase">
-                  AWAITING AGENT DEPLOYMENT...
-                </div>
-              )}
-            </div>
+        {/* Info Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-12">
+          <div className="p-6 bg-white border-4 border-black shadow-[8px_8px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-2 hover:translate-y-2 transition-all">
+            <div className="text-4xl mb-4 text-blue-600 font-black">01</div>
+            <h2 className="text-xl font-bold uppercase mb-2">Ingest</h2>
+            <p className="font-mono text-sm">Drop in your raw meeting transcripts. No structure needed. The system digests everything instantly.</p>
           </div>
           
-          <div className="flex flex-col w-full h-full">
-            <TracePanel logs={jobData.logs || []} />
+          <div className="p-6 bg-white border-4 border-black shadow-[8px_8px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-2 hover:translate-y-2 transition-all">
+            <div className="text-4xl mb-4 text-red-500 font-black">02</div>
+            <h2 className="text-xl font-bold uppercase mb-2">Orchestrate</h2>
+            <p className="font-mono text-sm">VoltAgent spawns specialized sub-agents (Task, Calendar, Comms, Notes) working in parallel to extract intent.</p>
+          </div>
+          
+          <div className="p-6 bg-white border-4 border-black shadow-[8px_8px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-2 hover:translate-y-2 transition-all">
+            <div className="text-4xl mb-4 text-green-500 font-black">03</div>
+            <h2 className="text-xl font-bold uppercase mb-2">Execute</h2>
+            <p className="font-mono text-sm">Agents compile structured JSON ready to be piped directly into Google Docs, Calendar, and Jira.</p>
           </div>
         </div>
-      )}
+
+        {/* CTA */}
+        <Link href="/system" className="group relative inline-block">
+          <div className="absolute inset-0 bg-black translate-x-2 translate-y-2 transition-transform group-hover:translate-x-0 group-hover:translate-y-0"></div>
+          <div className="relative px-12 py-6 bg-blue-600 border-4 border-black text-white font-black text-3xl md:text-4xl uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-colors">
+            ENTER SYSTEM
+            <span className="inline-block ml-4 group-hover:translate-x-2 transition-transform">→</span>
+          </div>
+        </Link>
+        
+        <div className="mt-16 text-center font-mono text-xs font-bold text-gray-500 uppercase tracking-widest border-t-2 border-dashed border-gray-300 pt-8 w-full">
+          Powered by Next.js, Hono, GCP & Gemini 2.5
+        </div>
+      </div>
     </main>
   );
 }
