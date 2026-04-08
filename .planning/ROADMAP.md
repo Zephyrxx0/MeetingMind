@@ -1,0 +1,51 @@
+# Project Roadmap
+
+**Project:** MeetingMind Orchestration Stack  
+**Architecture Focus:** Node.js/TypeScript, Google Cloud Run (minimal resources), Firestore, VoltAgent, MCP  
+
+This roadmap outlines the phases of development required to build the MeetingMind system. Each phase builds upon the previous one to reach a functional, deployed prototype.
+
+## Phase 1: Foundation & Setup
+**Goal:** Establish the repository, core infrastructure, and deployment pipeline for a minimal-resource Google Cloud Run environment.
+* Initialize Node.js/TypeScript project.
+* Set up Hono as the lightweight HTTP Gateway.
+* Configure Firebase/Firestore connection (Firebase Admin SDK).
+* Create initial Dockerfile for Cloud Run deployment.
+* Set up basic GitHub Actions CI/CD for deploying to Cloud Run.
+
+## Phase 2: MCP Integration & Tooling
+**Goal:** Connect to Google Workspace APIs using the Model Context Protocol (MCP) securely.
+* Integrate `@modelcontextprotocol/sdk`.
+* Set up connection to `@alanxchen/google-workspace-mcp` server.
+* Implement OAuth 2.0 flow for Google Workspace access.
+* Create MCP tool abstraction layers with Zod validation for Calendar, Tasks, Docs, and Gmail.
+* Test tool connectivity and error handling.
+
+## Phase 3: VoltAgent Supervisor & Core Database Schema
+**Goal:** Implement the primary orchestration engine and database structure.
+* Design and implement the Firestore schema (`jobs`, `agents`, `audit_log`).
+* Initialize the `VoltAgent` supervisor runtime.
+* Implement the HTTP Gateway (`POST /api/v1/process`) to parse requests and create jobs in Firestore.
+* Build the job initiation and state synchronization loop using Firestore listeners.
+
+## Phase 4: Sub-Agent Implementation
+**Goal:** Build the specialized agents to process transcripts concurrently.
+* **Calendar Agent:** Extract meeting events and conflicts, integrating with GCal MCP tools.
+* **Task Agent:** Extract action items and assignees, integrating with GTasks MCP tools.
+* **Notes Agent:** Format structured meeting summaries, integrating with GDocs MCP tools.
+* **Comms Agent:** Draft follow-up emails, integrating with Gmail MCP tools.
+* Wire all agents to the VoltAgent supervisor for parallel execution using Gemini models (`@ai-sdk/google`).
+
+## Phase 5: Approval Workflow & UI Integration
+**Goal:** Ensure human-in-the-loop review before committing changes to Google Workspace.
+* Build endpoints for retrieving job state and agent outputs for the frontend Dashboard.
+* Implement the "Commit Phase" in the Supervisor (writing approved changes via MCP).
+* Finalize the audit trail logging mechanism in Firestore.
+* Implement conflict resolution and missing information handling.
+
+## Phase 6: Polish, Testing & Launch
+**Goal:** Finalize the application for production deployment on Cloud Run.
+* Conduct end-to-end testing with sample transcripts.
+* Optimize concurrent agent execution for speed (target <10s processing time).
+* Review Cloud Run configuration for minimal resource utilization (scale-to-zero, memory limits).
+* Final documentation and deployment.
