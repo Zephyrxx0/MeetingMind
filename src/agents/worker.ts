@@ -3,6 +3,8 @@ import { db } from '../config/firebase.js';
 import { AgentHandler } from './types.js';
 import { Agent } from '../db/schema.js';
 import { Transaction } from 'firebase-admin/firestore';
+import { CalendarAgent } from './handlers/calendar.js';
+import { TaskAgent } from './handlers/task.js';
 
 /**
  * Agent Worker: Listens for pending agents in Firestore and routes them to the appropriate handler.
@@ -16,6 +18,10 @@ import { Transaction } from 'firebase-admin/firestore';
 
 // Registry of agent handlers
 const handlers = new Map<Agent['type'], AgentHandler>();
+
+// Register built-in handlers for supported agent types in this phase.
+registerAgentHandler(new CalendarAgent());
+registerAgentHandler(new TaskAgent());
 
 /**
  * Register an agent handler for a specific agent type.
