@@ -13,6 +13,10 @@ vi.mock('../../db/firestore.js', () => {
       add: vi.fn().mockResolvedValue({ id: 'mock-job-id' })
     },
     auditLogsRef: {
+      doc: vi.fn().mockReturnValue({
+        set: vi.fn().mockResolvedValue(undefined),
+        id: 'mock-audit-id'
+      }),
       add: vi.fn().mockResolvedValue({ id: 'mock-audit-id' })
     }
   };
