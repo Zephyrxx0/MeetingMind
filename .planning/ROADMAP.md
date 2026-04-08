@@ -27,7 +27,7 @@ This roadmap outlines the phases of development required to build the MeetingMin
 * Test tool connectivity and error handling.
 
 **Plans:** 2 plans
-- [ ] 02-01-PLAN.md — Set up Google Workspace OAuth and MCP client base
+- [x] 02-01-PLAN.md — Set up Google Workspace OAuth and MCP client base
 - [ ] 02-02-PLAN.md — Abstraction layers for Tools with Zod validation
 
 ## Phase 3: VoltAgent Supervisor & Core Database Schema
