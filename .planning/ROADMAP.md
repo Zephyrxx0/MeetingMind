@@ -78,3 +78,8 @@ This roadmap outlines the phases of development required to build the MeetingMin
 * Optimize concurrent agent execution for speed (target <10s processing time).
 * Review Cloud Run configuration for minimal resource utilization (scale-to-zero, memory limits).
 * Final documentation and deployment.
+
+**Plans:** 3 plans
+- [ ] 06-01-PLAN.md — E2E lifecycle tests and fixture contracts for launch baseline
+- [ ] 06-02-PLAN.md — Benchmark harness and orchestration performance instrumentation
+- [ ] 06-03-PLAN.md — Cloud Run launch hardening, runbook, and final human verification
