@@ -44,12 +44,12 @@ This roadmap outlines the phases of development required to build the MeetingMin
 
 ## Phase 4: Sub-Agent Implementation
 **Goal:** Build the specialized agents to process transcripts concurrently.  
-**Status:** 🔄 Planning Complete
+**Status:** ✅ Complete (3/3 plans complete)
 
 **Plans:** 3 plans
 - [x] 04-01-PLAN.md — Agent Framework & Base Class
 - [x] 04-02-PLAN.md — Calendar & Task Agents
-- [ ] 04-03-PLAN.md — Notes & Comms Agents + Full Wiring
+- [x] 04-03-PLAN.md — Notes & Comms Agents + Full Wiring
 
 **Requirements:**
 * **SUB-01:** Calendar Agent (Extract meeting events and conflicts)
