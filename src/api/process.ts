@@ -6,7 +6,9 @@ import { Job, AuditLog } from '../db/schema.js';
 export const processRouter = new Hono();
 
 const ProcessRequestSchema = z.object({
-  transcript: z.string().min(1, 'Transcript cannot be empty'),
+  transcript: z.string().refine((value) => value.trim().length > 0, {
+    message: 'Transcript cannot be empty',
+  }),
 });
 
 processRouter.post('/', async (c) => {
