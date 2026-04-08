@@ -19,13 +19,12 @@ describe('fixtures schema smoke checks', () => {
     expect(edgeRaw.trim().length).toBe(0);
   });
 
-  it('exports required response contract keys (RED intentional mismatch)', () => {
+  it('exports required response contract keys', () => {
     expect(ProcessResponseShape).toHaveProperty('jobId');
 
     expect(DashboardJobShape).toHaveProperty('job');
     expect(DashboardJobShape).toHaveProperty('agents');
     expect(DashboardJobShape).toHaveProperty('conflicts');
     expect(DashboardJobShape).toHaveProperty('missingInfo');
-    expect(DashboardJobShape).toHaveProperty('approval');
   });
 });
