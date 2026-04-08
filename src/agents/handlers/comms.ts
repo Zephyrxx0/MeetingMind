@@ -15,14 +15,7 @@ export class CommsAgent extends BaseAgentHandler {
     const transcript = job.transcript?.trim();
 
     if (!transcript) {
-      return {
-        success: true,
-        data: {
-          to: 'noreply@example.com',
-          subject: 'Meeting follow-up',
-          body: 'No transcript content provided to draft a follow-up message.',
-        },
-      };
+      throw new Error('Transcript is required to draft follow-up communication');
     }
 
     const { object } = await generateObject({

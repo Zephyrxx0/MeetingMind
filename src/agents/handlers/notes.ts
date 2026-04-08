@@ -15,13 +15,7 @@ export class NotesAgent extends BaseAgentHandler {
     const transcript = job.transcript?.trim();
 
     if (!transcript) {
-      return {
-        success: true,
-        data: {
-          title: 'Meeting Notes',
-          content: 'No transcript content provided.',
-        },
-      };
+      throw new Error('Transcript is required to generate meeting notes');
     }
 
     const { object } = await generateObject({
