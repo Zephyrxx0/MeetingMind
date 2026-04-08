@@ -7,6 +7,7 @@ import { CalendarAgent } from './handlers/calendar.js';
 import { TaskAgent } from './handlers/task.js';
 import { NotesAgent } from './handlers/notes.js';
 import { CommsAgent } from './handlers/comms.js';
+import { markPerf } from '../supervisor/perf.js';
 
 /**
  * Agent Worker: Listens for pending agents in Firestore and routes them to the appropriate handler.
@@ -64,11 +65,13 @@ export function startAgentWorker(): void {
             const claimed = await claimAgent(agentDoc.id);
 
             if (claimed) {
+              markPerf(agentData.jobId, 'agent_claimed');
               // Route to appropriate handler
               const handler = handlers.get(agentData.type);
 
               if (handler) {
                 console.log(`[AgentWorker] Dispatching ${agentData.type} agent ${agentDoc.id} to handler`);
+                markPerf(agentData.jobId, 'agent_handler_dispatched');
                 
                 // Execute asynchronously (don't block other agents)
                 handler.execute(agentDoc.id, agentData.jobId).catch((error) => {

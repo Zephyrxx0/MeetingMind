@@ -1,6 +1,7 @@
 import { jobsRef, agentsRef, auditLogsRef } from '../db/firestore.js';
 import { db } from '../config/firebase.js';
 import { Transaction } from 'firebase-admin/firestore';
+import { markPerf } from './perf.js';
 
 let unsubscribe: (() => void) | null = null;
 
@@ -20,6 +21,7 @@ export function startVoltAgentSupervisor() {
           if (change.type === 'added') {
             const jobDoc = change.doc;
             console.log(`[VoltAgent] Processing pending job: ${jobDoc.id}`);
+            markPerf(jobDoc.id, 'job_detected');
             
             try {
               await db.runTransaction(async (transaction: Transaction) => {
@@ -34,6 +36,7 @@ export function startVoltAgentSupervisor() {
                   status: 'processing',
                   updatedAt: new Date()
                 });
+                markPerf(jobDoc.id, 'job_processing_started');
                 
                 // 2. Create Audit Log
                 const logRef = auditLogsRef.doc();
@@ -58,6 +61,7 @@ export function startVoltAgentSupervisor() {
                     status: 'pending'
                   });
                 }
+                markPerf(jobDoc.id, 'agents_spawned');
               });
               
               console.log(`[VoltAgent] Job ${jobDoc.id} successfully transitioned to processing.`);
