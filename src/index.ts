@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { env } from './config/env.js';
 import { processRouter } from './api/process.js';
+import { startVoltAgentSupervisor } from './supervisor/VoltAgent.js';
 
 /**
  * MeetingMind HTTP Gateway
@@ -39,6 +40,9 @@ app.get('/', (c) => {
 const port = env.PORT;
 console.log(`🚀 MeetingMind server starting on port ${port}...`);
 console.log(`📊 Environment: ${env.NODE_ENV}`);
+
+// Start the supervisor to listen for pending jobs
+startVoltAgentSupervisor();
 
 serve({
   fetch: app.fetch,
