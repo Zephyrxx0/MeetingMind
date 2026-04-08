@@ -6,12 +6,17 @@
 This roadmap outlines the phases of development required to build the MeetingMind system. Each phase builds upon the previous one to reach a functional, deployed prototype.
 
 ## Phase 1: Foundation & Setup
-**Goal:** Establish the repository, core infrastructure, and deployment pipeline for a minimal-resource Google Cloud Run environment.
-* Initialize Node.js/TypeScript project.
-* Set up Hono as the lightweight HTTP Gateway.
-* Configure Firebase/Firestore connection (Firebase Admin SDK).
-* Create initial Dockerfile for Cloud Run deployment.
-* Set up basic GitHub Actions CI/CD for deploying to Cloud Run.
+**Goal:** Establish the repository, core infrastructure, and deployment pipeline for a minimal-resource Google Cloud Run environment.  
+**Status:** 🔄 In Progress (1/2 plans complete)
+
+### Completed
+* ✅ Initialize Node.js/TypeScript project.
+* ✅ Set up Hono as the lightweight HTTP Gateway.
+
+### In Progress
+* 🔄 Configure Firebase/Firestore connection (Firebase Admin SDK).
+* 🔄 Create initial Dockerfile for Cloud Run deployment.
+* 🔄 Set up basic GitHub Actions CI/CD for deploying to Cloud Run.
 
 ## Phase 2: MCP Integration & Tooling
 **Goal:** Connect to Google Workspace APIs using the Model Context Protocol (MCP) securely.
