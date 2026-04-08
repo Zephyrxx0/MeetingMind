@@ -32,3 +32,21 @@ export const AuditLogSchema = z.object({
 });
 
 export type AuditLog = z.infer<typeof AuditLogSchema>;
+
+export const ResolutionActionSchema = z.enum(['keep', 'edit', 'skip', 'assign_to_me', 'leave_unassigned']);
+
+export const ResolutionRecordSchema = z.object({
+  id: z.string(),
+  jobId: z.string(),
+  conflictId: z.string().optional(),
+  agentType: z.string(),
+  resolutionAction: ResolutionActionSchema,
+  resolvedBy: z.string(),
+  resolvedAt: z.date(),
+  notes: z.string().optional(),
+  missingField: z.string().optional(),
+  assignedValue: z.string().optional(),
+});
+
+export type ResolutionAction = z.infer<typeof ResolutionActionSchema>;
+export type ResolutionRecord = z.infer<typeof ResolutionRecordSchema>;

@@ -1,5 +1,5 @@
 import { db } from '../config/firebase.js';
-import { Job, JobSchema, Agent, AgentSchema, AuditLog, AuditLogSchema } from './schema.js';
+import { Job, JobSchema, Agent, AgentSchema, AuditLog, AuditLogSchema, ResolutionRecord, ResolutionRecordSchema } from './schema.js';
 import { FirestoreDataConverter, DocumentData, QueryDocumentSnapshot, Timestamp } from 'firebase-admin/firestore';
 
 export const jobConverter: FirestoreDataConverter<Job> = {
@@ -51,6 +51,24 @@ export const auditLogConverter: FirestoreDataConverter<AuditLog> = {
   }
 };
 
+export const resolutionConverter: FirestoreDataConverter<ResolutionRecord> = {
+  toFirestore(record: ResolutionRecord): DocumentData {
+    return {
+      ...record,
+      resolvedAt: Timestamp.fromDate(record.resolvedAt),
+    };
+  },
+  fromFirestore(snapshot: QueryDocumentSnapshot): ResolutionRecord {
+    const data = snapshot.data();
+    return ResolutionRecordSchema.parse({
+      id: snapshot.id,
+      ...data,
+      resolvedAt: data.resolvedAt instanceof Timestamp ? data.resolvedAt.toDate() : data.resolvedAt,
+    });
+  }
+};
+
 export const jobsRef = db.collection('jobs').withConverter(jobConverter);
 export const agentsRef = db.collection('agents').withConverter(agentConverter);
 export const auditLogsRef = db.collection('audit_log').withConverter(auditLogConverter);
+export const resolutionsRef = db.collection('resolutions').withConverter(resolutionConverter);
