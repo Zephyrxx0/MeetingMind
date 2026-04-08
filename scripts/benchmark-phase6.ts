@@ -218,7 +218,7 @@ async function main(): Promise<void> {
     pass,
   };
 
-  console.log(JSON.stringify(summary));
+  process.stdout.write(`${JSON.stringify(summary)}\n`);
   process.exitCode = pass ? 0 : 1;
 }
 
@@ -231,6 +231,6 @@ main().catch((error) => {
     thresholdMs: 0,
     pass: false,
   };
-  console.log(JSON.stringify(failSummary));
+  process.stdout.write(`${JSON.stringify(failSummary)}\n`);
   process.exitCode = 1;
 });
