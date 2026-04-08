@@ -33,3 +33,6 @@ coverage/
 # Temporary files
 *.tmp
 .temp/
+GCP_DEPLOYMENT_GUIDE.md
+LOCAL_DOCKER_TESTING_GUIDE.md
+service-account.json
