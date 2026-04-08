@@ -54,7 +54,7 @@ approveRouter.post('/', async (c) => {
     return c.json({ success: true }, 200);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return c.json({ error: 'Validation Error', details: error.errors }, 400);
+      return c.json({ error: 'Validation Error', details: error.issues }, 400);
     } else {
       return c.json({ error: 'Internal Server Error' }, 500);
     }
