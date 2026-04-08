@@ -65,6 +65,13 @@ This roadmap outlines the phases of development required to build the MeetingMin
 * Finalize the audit trail logging mechanism in Firestore.
 * Implement conflict resolution and missing information handling.
 
+**Status:** 🔄 In Progress (1/3 plans complete)
+
+**Plans:** 3 plans
+- [x] 05-01-PLAN.md — Approval Commit Engine and Approval/Audit Schemas
+- [ ] 05-02-PLAN.md — Job/Agent/Conflict Retrieval APIs for Dashboard
+- [ ] 05-03-PLAN.md — Conflict Resolution Storage and Commit-Phase Consumption
+
 ## Phase 6: Polish, Testing & Launch
 **Goal:** Finalize the application for production deployment on Cloud Run.
 * Conduct end-to-end testing with sample transcripts.

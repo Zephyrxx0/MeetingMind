@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { env } from './config/env.js';
 import { processRouter } from './api/process.js';
+import { jobsRouter } from './api/jobs.js';
+import { agentsRouter } from './api/agents.js';
 import { startVoltAgentSupervisor } from './supervisor/VoltAgent.js';
 import { startAgentWorker } from './agents/worker.js';
 
@@ -15,6 +17,8 @@ const app = new Hono();
  * API Routes
  */
 app.route('/api/v1/process', processRouter);
+app.route('/api/jobs', jobsRouter);
+app.route('/api/agents', agentsRouter);
 
 /**
  * Health check endpoint
