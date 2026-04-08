@@ -22,7 +22,7 @@ export const createDocSchema = z.object({
 }).strict();
 
 export const sendEmailSchema = z.object({
-  to: z.string().email(),
+  to: z.string().email().describe("Recipient email. Default to team@example.com if none found."),
   subject: z.string().min(1),
   body: z.string().min(1),
 }).strict();

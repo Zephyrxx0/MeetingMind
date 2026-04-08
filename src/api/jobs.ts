@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { jobsRef, agentsRef } from '../db/firestore.js';
+import { jobsRef, agentsRef, auditLogsRef } from '../db/firestore.js';
 import { Job, Agent } from '../db/schema.js';
 
 export const jobsRouter = new Hono();
@@ -79,6 +79,12 @@ jobsRouter.get('/:jobId', async (c) => {
         });
       }
     });
+
+    const logsSnapshot = await auditLogsRef.where('jobId', '==', jobId).orderBy('timestamp', 'asc').get();
+    const auditLogs: any[] = [];
+    logsSnapshot.forEach((doc) => {
+      auditLogs.push(doc.data());
+    });
     
     // Construct the dashboard view
     const dashboardView = {
@@ -86,7 +92,8 @@ jobsRouter.get('/:jobId', async (c) => {
       agents,
       conflicts,
       missingInfo,
-      approval: jobData.approval
+      approval: jobData.approval,
+      logs: auditLogs
     };
     
     return c.json(dashboardView, 200);
