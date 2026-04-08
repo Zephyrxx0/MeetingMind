@@ -1,0 +1,11 @@
+Emma: Thanks everyone for joining the weekly product operations meeting.
+Liam: We need to finalize launch scope for the Q2 onboarding update.
+Emma: Decision: we will ship the guided checklist in v1 and defer analytics drill-down.
+Noah: Action item for me: prepare updated API usage metrics by Thursday.
+Sophia: I'll coordinate with design to deliver revised empty-state mockups by Friday.
+Liam: We also need customer support enablement before launch.
+Emma: Action item for Maya: draft support macros and circulate for review.
+Noah: Follow-up date: let's reconvene on 2026-04-15 at 10:00 AM Pacific.
+Sophia: Risk noted, we still need confirmation on localization coverage.
+Emma: Captured, we'll treat localization as post-launch unless legal flags blockers.
+Liam: I'll send the stakeholder summary after this call.
