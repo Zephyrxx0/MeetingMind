@@ -38,6 +38,57 @@ export function registerAgentHandler(handler: AgentHandler): void {
 
 let unsubscribe: (() => void) | null = null;
 
+// Simple queue to stagger agent execution and avoid hitting Gemini Free Tier rate limits
+const queue: { agentDoc: any; agentData: Agent }[] = [];
+let isProcessingQueue = false;
+
+async function processQueue() {
+  if (isProcessingQueue) return;
+  isProcessingQueue = true;
+
+  while (queue.length > 0) {
+    const { agentDoc, agentData } = queue.shift()!;
+
+    // Claim the agent using a transaction to prevent double-processing
+    const claimed = await claimAgent(agentDoc.id);
+
+    if (claimed) {
+      markPerf(agentData.jobId, 'agent_claimed');
+      // Route to appropriate handler
+      const handler = handlers.get(agentData.type);
+
+      if (handler) {
+        console.log(`[AgentWorker] Dispatching ${agentData.type} agent ${agentDoc.id} to handler`);
+        markPerf(agentData.jobId, 'agent_handler_dispatched');
+
+        try {
+          // Await execution to enforce staggering
+          await handler.execute(agentDoc.id, agentData.jobId);
+        } catch (error) {
+          console.error(`[AgentWorker] Handler execution failed for agent ${agentDoc.id}:`, error);
+        }
+      } else {
+        console.error(`[AgentWorker] No handler registered for agent type: ${agentData.type}`);
+
+        // Mark agent as failed since we can't process it
+        await markAgentAsFailed(
+          agentDoc.id,
+          agentData.jobId,
+          `No handler registered for agent type: ${agentData.type}`
+        );
+      }
+    } else {
+      console.log(`[AgentWorker] Agent ${agentDoc.id} already claimed by another worker`);
+    }
+
+    // Wait 12 seconds before processing the next agent (Max 5 requests/minute for safe testing)
+    console.log(`[AgentWorker] Pausing for 12 seconds to respect testing rate limits (max 5/min)...`);
+    await new Promise((resolve) => setTimeout(resolve, 12000));
+  }
+
+  isProcessingQueue = false;
+}
+
 /**
  * Start the agent worker listener.
  * Watches for pending agents and dispatches them to registered handlers.
@@ -60,36 +111,10 @@ export function startAgentWorker(): void {
             const agentData = agentDoc.data() as Agent;
 
             console.log(`[AgentWorker] Detected pending agent: ${agentDoc.id} (type: ${agentData.type})`);
-
-            // Claim the agent using a transaction to prevent double-processing
-            const claimed = await claimAgent(agentDoc.id);
-
-            if (claimed) {
-              markPerf(agentData.jobId, 'agent_claimed');
-              // Route to appropriate handler
-              const handler = handlers.get(agentData.type);
-
-              if (handler) {
-                console.log(`[AgentWorker] Dispatching ${agentData.type} agent ${agentDoc.id} to handler`);
-                markPerf(agentData.jobId, 'agent_handler_dispatched');
-                
-                // Execute asynchronously (don't block other agents)
-                handler.execute(agentDoc.id, agentData.jobId).catch((error) => {
-                  console.error(`[AgentWorker] Handler execution failed for agent ${agentDoc.id}:`, error);
-                });
-              } else {
-                console.error(`[AgentWorker] No handler registered for agent type: ${agentData.type}`);
-                
-                // Mark agent as failed since we can't process it
-                await markAgentAsFailed(
-                  agentDoc.id,
-                  agentData.jobId,
-                  `No handler registered for agent type: ${agentData.type}`
-                );
-              }
-            } else {
-              console.log(`[AgentWorker] Agent ${agentDoc.id} already claimed by another worker`);
-            }
+            
+            // Add to processing queue to avoid Gemini free-tier rate limits (15 RPM)
+            queue.push({ agentDoc, agentData });
+            processQueue().catch(console.error);
           }
         }
       },
