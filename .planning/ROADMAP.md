@@ -26,6 +26,10 @@ This roadmap outlines the phases of development required to build the MeetingMin
 * Create MCP tool abstraction layers with Zod validation for Calendar, Tasks, Docs, and Gmail.
 * Test tool connectivity and error handling.
 
+**Plans:** 2 plans
+- [ ] 02-01-PLAN.md — Set up Google Workspace OAuth and MCP client base
+- [ ] 02-02-PLAN.md — Abstraction layers for Tools with Zod validation
+
 ## Phase 3: VoltAgent Supervisor & Core Database Schema
 **Goal:** Implement the primary orchestration engine and database structure.
 * Design and implement the Firestore schema (`jobs`, `agents`, `audit_log`).
