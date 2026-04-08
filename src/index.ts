@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server';
 import { env } from './config/env.js';
 import { processRouter } from './api/process.js';
 import { startVoltAgentSupervisor } from './supervisor/VoltAgent.js';
+import { startAgentWorker } from './agents/worker.js';
 
 /**
  * MeetingMind HTTP Gateway
@@ -44,6 +45,9 @@ console.log(`📊 Environment: ${env.NODE_ENV}`);
 // Start the supervisor to listen for pending jobs
 startVoltAgentSupervisor();
 
+// Start the worker to process pending sub-agents
+startAgentWorker();
+
 serve({
   fetch: app.fetch,
   port,
@@ -51,4 +55,3 @@ serve({
 
 console.log(`✅ Server running at http://localhost:${port}`);
 console.log(`🔍 Health check: http://localhost:${port}/health`);
-
