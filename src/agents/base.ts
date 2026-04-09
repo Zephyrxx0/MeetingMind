@@ -22,14 +22,19 @@ export abstract class BaseAgentHandler implements AgentHandler {
   async execute(agentId: string, jobId: string): Promise<void> {
     try {
       // 1. Transition to 'running' and verify job exists
-      const job = await this.transitionToRunning(agentId, jobId);
+      const jobResult = await this.transitionToRunning(agentId, jobId);
       
-      if (!job) {
+      if (jobResult === 'ALREADY_PROCESSED') {
+        console.log(`[${this.type}Agent] Agent ${agentId} is already processed or not pending. Skipping execution.`);
+        return;
+      }
+
+      if (!jobResult) {
         throw new Error(`Job ${jobId} not found`);
       }
 
       // 2. Execute the agent-specific logic
-      const result = await this.run(job, agentId);
+      const result = await this.run(jobResult, agentId);
 
       // 3. Transition to 'complete' with result
       await this.transitionToComplete(agentId, jobId, result);
@@ -53,12 +58,16 @@ export abstract class BaseAgentHandler implements AgentHandler {
   /**
    * Transition agent to 'running' status and fetch parent job.
    */
-  private async transitionToRunning(agentId: string, jobId: string): Promise<Job | null> {
-    let job: Job | null = null;
+  private async transitionToRunning(agentId: string, jobId: string): Promise<Job | 'ALREADY_PROCESSED' | null> {
+    let job: Job | 'ALREADY_PROCESSED' | null = null;
 
     await db.runTransaction(async (transaction: Transaction) => {
       const agentRef = agentsRef.doc(agentId);
+      const jobRef = jobsRef.doc(jobId);
+
+      // Perform all reads first to satisfy Firestore transaction requirements
       const agentSnap = await transaction.get(agentRef);
+      const jobSnap = await transaction.get(jobRef);
 
       if (!agentSnap.exists) {
         throw new Error(`Agent ${agentId} not found`);
@@ -66,24 +75,20 @@ export abstract class BaseAgentHandler implements AgentHandler {
 
       const agentData = agentSnap.data();
       if (agentData?.status !== 'pending') {
-        console.warn(`[${this.type}Agent] Agent ${agentId} is not pending (status: ${agentData?.status}). Skipping.`);
+        job = 'ALREADY_PROCESSED';
         return;
       }
 
-      // Update agent status
-      transaction.update(agentRef, {
-        status: 'running'
-      });
-
-      // Fetch job
-      const jobRef = jobsRef.doc(jobId);
-      const jobSnap = await transaction.get(jobRef);
-
       if (!jobSnap.exists) {
-        throw new Error(`Job ${jobId} not found`);
+        return; // Will return null, which throws 'Job not found' in execute
       }
 
       job = jobSnap.data() as Job;
+
+      // Update agent status after reads
+      transaction.update(agentRef, {
+        status: 'running'
+      });
 
       // Log to audit trail
       const logRef = auditLogsRef.doc();

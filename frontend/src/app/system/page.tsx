@@ -125,6 +125,17 @@ export default function Home() {
                 </div>
               )}
             </div>
+
+            {/* Show "View Report" button if all agents are done (completed or failed) */}
+            {jobData.job.status === 'completed' || jobData.job.status === 'failed' || 
+              (jobData.agents?.length > 0 && jobData.agents.every((a: any) => a.status === 'completed' || a.status === 'failed')) ? (
+              <div className="mt-8 text-center p-6 border-4 border-black bg-yellow-300 shadow-[8px_8px_0_rgba(0,0,0,1)]">
+                <h3 className="font-black text-2xl uppercase mb-4 tracking-tighter">Processing Complete</h3>
+                <a href={`/report/${jobId}`} className="inline-block px-8 py-4 bg-black text-white font-black text-xl uppercase hover:bg-white hover:text-black border-4 border-black transition-all hover:-translate-y-1 hover:shadow-[8px_8px_0_rgba(0,0,0,1)] shadow-[4px_4px_0_rgba(0,0,0,0.5)]">
+                  VIEW FULL REPORT →
+                </a>
+              </div>
+            ) : null}
           </div>
           
           <div className="flex flex-col w-full h-full">
