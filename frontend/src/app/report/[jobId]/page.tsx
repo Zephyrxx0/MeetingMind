@@ -54,7 +54,7 @@ export default function ReportPage() {
   
   const getAgentResult = (type: string) => {
     const agent = agents.find((a: any) => a.type === type);
-    return agent?.status === "completed" ? agent.result : null;
+    return agent?.status === "completed" || agent?.status === "complete" ? agent.result : null;
   };
 
   const notesResult = getAgentResult("notes");
