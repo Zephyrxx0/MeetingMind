@@ -27,7 +27,7 @@ export class CalendarAgent extends BaseAgentHandler {
     }
 
     const { object } = await generateObject({
-      model: google('gemini-2.0-flash'),
+      model: google('gemini-2.5-flash'),
       schema: calendarExtractionSchema,
       system: [
         'You extract calendar events from meeting transcripts.',

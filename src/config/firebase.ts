@@ -32,8 +32,12 @@ if (getApps().length === 0) {
     }
   } else {
     // Use Application Default Credentials (ADC) for GCP environments
-    app = initializeApp();
-    console.log('✅ Firebase initialized with Application Default Credentials (ADC)');
+    // The databaseId must match the one created in GCP console
+    const databaseId = process.env.FIRESTORE_DATABASE_ID || 'apac-hc-db';
+    app = initializeApp({
+      projectId: process.env.GCP_PROJECT_ID || 'meetingmind-prod'
+    });
+    console.log(`✅ Firebase initialized with ADC. Target DB: ${databaseId}`);
   }
 } else {
   app = getApps()[0];
@@ -43,7 +47,7 @@ if (getApps().length === 0) {
  * Firestore database instance
  * Export this to use throughout the application for database operations
  */
-export const db: Firestore = getFirestore(app);
+export const db: Firestore = getFirestore(app, process.env.FIRESTORE_DATABASE_ID || 'apac-hc-db');
 
 // Configure Firestore settings for optimal performance
 db.settings({

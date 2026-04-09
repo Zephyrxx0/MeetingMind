@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { serve } from '@hono/node-server';
 import { env } from './config/env.js';
 import { processRouter } from './api/process.js';
@@ -14,6 +15,12 @@ import { startAgentWorker } from './agents/worker.js';
  * Lightweight Hono server for handling incoming requests
  */
 const app = new Hono();
+
+app.use('*', cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+}));
 
 /**
  * API Routes

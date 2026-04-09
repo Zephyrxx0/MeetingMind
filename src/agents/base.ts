@@ -30,7 +30,7 @@ export abstract class BaseAgentHandler implements AgentHandler {
       }
 
       if (!jobResult) {
-        throw new Error(`Job ${jobId} not found`);
+        throw new Error(`Job ${jobId} not found. Details: jobResult was ${jobResult === null ? 'null' : typeof jobResult}`);
       }
 
       // 2. Execute the agent-specific logic
@@ -40,6 +40,7 @@ export abstract class BaseAgentHandler implements AgentHandler {
       await this.transitionToComplete(agentId, jobId, result);
 
     } catch (error) {
+      console.error(`[${this.type}Agent] RAW ERROR CAUGHT in execute:`, error);
       // 4. Transition to 'failed' on error
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       await this.transitionToFailed(agentId, jobId, errorMessage);
@@ -61,49 +62,58 @@ export abstract class BaseAgentHandler implements AgentHandler {
   private async transitionToRunning(agentId: string, jobId: string): Promise<Job | 'ALREADY_PROCESSED' | null> {
     let job: Job | 'ALREADY_PROCESSED' | null = null;
 
-    await db.runTransaction(async (transaction: Transaction) => {
-      const agentRef = agentsRef.doc(agentId);
-      const jobRef = jobsRef.doc(jobId);
+    try {
+      await db.runTransaction(async (transaction: Transaction) => {
+        const agentRef = agentsRef.doc(agentId);
+        const jobRef = jobsRef.doc(jobId);
 
-      // Perform all reads first to satisfy Firestore transaction requirements
-      const agentSnap = await transaction.get(agentRef);
-      const jobSnap = await transaction.get(jobRef);
+        // Perform all reads first to satisfy Firestore transaction requirements
+        const agentSnap = await transaction.get(agentRef);
+        const jobSnap = await transaction.get(jobRef);
 
-      if (!agentSnap.exists) {
-        throw new Error(`Agent ${agentId} not found`);
-      }
-
-      const agentData = agentSnap.data();
-      if (agentData?.status !== 'pending') {
-        job = 'ALREADY_PROCESSED';
-        return;
-      }
-
-      if (!jobSnap.exists) {
-        return; // Will return null, which throws 'Job not found' in execute
-      }
-
-      job = jobSnap.data() as Job;
-
-      // Update agent status after reads
-      transaction.update(agentRef, {
-        status: 'running'
-      });
-
-      // Log to audit trail
-      const logRef = auditLogsRef.doc();
-      transaction.set(logRef, {
-        id: logRef.id,
-        jobId,
-        agentId,
-        action: `${this.type} agent started`,
-        timestamp: new Date(),
-        details: {
-          message: `Agent ${agentId} transitioned to running`
+        if (!agentSnap.exists) {
+          throw new Error(`Agent ${agentId} not found`);
         }
-      });
-    });
 
+        const agentData = agentSnap.data();
+        if (agentData?.status !== 'pending') {
+          console.log(`[${this.type}Agent] transitionToRunning: Agent ${agentId} status is ${agentData?.status}, skipping.`);
+          job = 'ALREADY_PROCESSED';
+          return;
+        }
+
+        if (!jobSnap.exists) {
+          console.error(`[${this.type}Agent] transitionToRunning: CRITICAL: jobSnap.exists is false! jobId: ${jobId}, agentId: ${agentId}, agentStatus: ${agentData?.status}`);
+          job = null; // Ensure job remains null
+          return; // Will return null, which throws 'Job not found' in execute
+        }
+
+        job = jobSnap.data() as Job;
+
+        // Update agent status after reads
+        transaction.update(agentRef, {
+          status: 'running'
+        });
+
+        // Log to audit trail
+        const logRef = auditLogsRef.doc();
+        transaction.set(logRef, {
+          id: logRef.id,
+          jobId,
+          agentId,
+          action: `${this.type} agent started`,
+          timestamp: new Date(),
+          details: {
+            message: `Agent ${agentId} transitioned to running`
+          }
+        });
+      });
+    } catch (e) {
+      console.error(`[${this.type}Agent] transactionToRunning: db.runTransaction THREW an error:`, e);
+      throw e; // Rethrow to be caught by execute()
+    }
+
+    console.log(`[${this.type}Agent] transitionToRunning: returning job:`, job === null ? 'null' : (job === 'ALREADY_PROCESSED' ? 'ALREADY_PROCESSED' : 'valid_job'));
     return job;
   }
 
