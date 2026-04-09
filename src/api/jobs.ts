@@ -80,10 +80,17 @@ jobsRouter.get('/:jobId', async (c) => {
       }
     });
 
-    const logsSnapshot = await auditLogsRef.where('jobId', '==', jobId).orderBy('timestamp', 'asc').get();
+    const logsSnapshot = await auditLogsRef.where('jobId', '==', jobId).get();
     const auditLogs: any[] = [];
     logsSnapshot.forEach((doc) => {
       auditLogs.push(doc.data());
+    });
+    
+    // Sort in memory to avoid Firestore Composite Index requirements
+    auditLogs.sort((a, b) => {
+      const timeA = a.timestamp instanceof Date ? a.timestamp.getTime() : new Date(a.timestamp).getTime();
+      const timeB = b.timestamp instanceof Date ? b.timestamp.getTime() : new Date(b.timestamp).getTime();
+      return timeA - timeB;
     });
     
     // Construct the dashboard view
